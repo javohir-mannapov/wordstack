@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WordStack">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>WordStack</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#778197;--line:#e7ebf2;--blue:#3867e8;--green:#16865b;--red:#d94b58;--shadow:0 8px 28px rgba(25,40,70,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+header{padding:22px 20px 14px;max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:25px;font-weight:800;letter-spacing:-.8px}.brand span{color:var(--blue)}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+main{max-width:760px;margin:auto;padding:0 16px}.screen{display:none}.screen.active{display:block}
+h2{font-size:20px;margin:18px 4px 12px;letter-spacing:-.4px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stack{border:0;border-radius:18px;padding:16px;text-align:left;min-height:112px;box-shadow:var(--shadow);cursor:pointer}
+.stack b{display:block;font-size:30px;margin-bottom:6px}.stack strong{font-size:14px}.stack small{display:block;margin-top:4px;opacity:.8}
+.s1{background:#e8f0ff;color:#2857b5}.s2{background:#e6f5ed;color:#21764c}.s3{background:#fff1dc;color:#93600e}.s4{background:#f0eaff;color:#6945a1}.s5{background:#e4f4f1;color:#176e60}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin:12px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.btn{border:0;border-radius:13px;padding:13px 16px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--blue);color:white}.soft{background:#eef2ff;color:#315bd1}.danger{background:#fff0f1;color:var(--red)}.success{background:#e8f7ef;color:var(--green)}.full{width:100%}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;margin:6px 0 12px;outline:none}label{font-size:13px;font-weight:700;color:#526078}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tab{flex:1;max-width:150px;background:none;border:0;color:var(--muted);font-size:11px;padding:7px 2px;cursor:pointer}.tab .ico{display:block;font-size:20px;margin-bottom:3px}.tab.active{color:var(--blue);font-weight:800}
+.cardword{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.word{font-size:34px;font-weight:800;letter-spacing:-1px;margin:8px 0}.phon{color:var(--muted);font-size:14px}.translation{font-size:23px;font-weight:700;margin:15px 0 8px}.example{font-size:14px;color:var(--muted);line-height:1.5}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pill{display:inline-block;border-radius:30px;background:#f0f3f8;color:#56627a;padding:6px 10px;font-size:12px}
+.statrow{display:flex;justify-content:space-between;padding:13px 2px;border-bottom:1px solid var(--line)}.statrow:last-child{border:0}
+.empty{text-align:center;padding:35px 15px;color:var(--muted)}.empty .emoji{font-size:38px;margin-bottom:8px}
+.worditem{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);gap:10px}.worditem:last-child{border:0}
+.hidden{display:none!important}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stack{min-height:125px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Word<span>Stack</span></div><div class="sub">Build your vocabulary, one word at a time.</div></div><div class="pill" id="todayLabel"></div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="panel"><div class="row"><div><div class="small">YOUR VOCABULARY</div><div style="font-size:28px;font-weight:800" id="totalWords">0 <span class="muted" style="font-size:14px;font-weight:500">слов</span></div></div><div style="text-align:right"><div class="small">К ПОВТОРЕНИЮ СЕГОДНЯ</div><div style="font-size:25px;font-weight:800;color:var(--blue)" id="dueCount">0</div></div></div></div>
+ <h2>Пять стопок</h2>
+ <div class="grid" id="stackGrid"></div>
+ <div class="panel"><div class="row"><div><b>Ежедневная цель</b><div class="small">Повторяй слова каждый день</div></div><span class="pill" id="goalText">0 / 15</span></div><div style="height:8px;background:#edf0f6;border-radius:8px;margin-top:13px;overflow:hidden"><div id="goalBar" style="height:100%;width:0;background:var(--blue);border-radius:8px"></div></div></div>
+ <button class="btn primary full" onclick="startReview()">Начать повторение</button>
+</section>
+<section id="review" class="screen">
+ <div class="row" style="margin:12px 4px"><button class="btn soft" onclick="show('home')">← Назад</button><span class="pill" id="reviewProgress">0 / 0</span></div>
+ <div id="reviewArea"></div>
+</section>
+<section id="add" class="screen">
+ <h2>Добавить слово</h2>
+ <div class="panel">
+  <label>English word</label><input id="en" placeholder="e.g. negotiate" autocapitalize="none">
+  <label>Русский перевод</label><input id="ru" placeholder="Вести переговоры">
+  <label>O‘zbekcha tarjima</label><input id="uz" placeholder="Muzokara olib bormoq">
+  <label>Транскрипция (необязательно)</label><input id="phon" placeholder="/nɪˈɡəʊʃieɪt/">
+  <label>Пример предложения</label><textarea id="example" rows="2" placeholder="We need to negotiate a better price."></textarea>
+  <label>Категория</label><select id="category"><option>General English</option><option>Business</option><option>Finance</option><option>Economics</option><option>Negotiations</option><option>Logistics</option><option>Daily English</option><option>Academic English</option></select>
+  <button class="btn primary full" onclick="addWord()">Сохранить слово</button>
+ </div>
+</section>
+<section id="words" class="screen">
+ <h2>Мой словарь</h2><input id="search" placeholder="Поиск слова или перевода..." oninput="renderWords()">
+ <select id="filterCategory" onchange="renderWords()"><option value="">Все категории</option></select>
+ <div class="panel" id="wordList"></div>
+</section>
+<section id="stats" class="screen">
+ <h2>Статистика</h2><div class="panel" id="statsPanel"></div>
+</section>
+</main>
+<nav class="tabs">
+ <button class="tab active" data-screen="home" onclick="show('home')"><span class="ico">▦</span>Главная</button>
+ <button class="tab" data-screen="add" onclick="show('add')"><span class="ico">＋</span>Добавить</button>
+ <button class="tab" data-screen="words" onclick="show('words')"><span class="ico">▤</span>Словарь</button>
+ <button class="tab" data-screen="stats" onclick="show('stats')"><span class="ico">◷</span>Статистика</button>
+</nav>
+<script src="app.js"></script>
+</body></html>
