@@ -1,1 +1,17 @@
-{"name":"WordStack — English Vocabulary","short_name":"WordStack","start_url":"./","display":"standalone","background_color":"#f5f7fb","theme_color":"#101827","description":"Твой персональный тренажёр английских слов","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "WordStack — English Vocabulary",
+  "short_name": "WordStack",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#3867e8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
